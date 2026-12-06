@@ -1327,7 +1327,7 @@ out_unlock:
 	__free_page(page);
 out:
 	if (!zram->recomp_stop)
-		schedule_delayed_work(&zram->recomp_work,
+		queue_delayed_work(system_power_efficient_wq, &zram->recomp_work,
 			msecs_to_jiffies(CONFIG_ZRAM_AUTO_RECOMP_INTERVAL * 1000));
 }
 #endif
@@ -2370,7 +2370,7 @@ static int zram_add(void)
 
 	init_rwsem(&zram->init_lock);
 #ifdef CONFIG_ZRAM_AUTO_RECOMP
-	INIT_DELAYED_WORK(&zram->recomp_work, zram_recompress_work);
+	INIT_DEFERRABLE_WORK(&zram->recomp_work, zram_recompress_work);
 #endif
 #ifdef CONFIG_ZRAM_WRITEBACK
 	spin_lock_init(&zram->wb_limit_lock);
@@ -2446,7 +2446,7 @@ static int zram_add(void)
 	add_disk(zram->disk);
 
 #ifdef CONFIG_ZRAM_AUTO_RECOMP
-	schedule_delayed_work(&zram->recomp_work,
+	queue_delayed_work(system_power_efficient_wq, &zram->recomp_work,
 		msecs_to_jiffies(CONFIG_ZRAM_AUTO_RECOMP_INTERVAL * 1000));
 #endif
 
